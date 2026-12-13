@@ -1,0 +1,207 @@
+.badge,
+.status,
+.tag,
+.opportunity-type {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+}
+
+.badge {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.badge--success,
+.status--accepted {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.badge--warning,
+.status--pending {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.badge--danger,
+.status--declined {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.badge--info {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.status {
+  text-transform: capitalize;
+}
+
+.tag {
+  background: var(--color-primary-soft);
+  color: var(--color-brand);
+}
+
+.opportunity-type {
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary);
+  text-transform: capitalize;
+}
+
+.table-wrap,
+.admin-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.table,
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td,
+.admin-table th,
+.admin-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th,
+.admin-table th {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.table tbody tr:last-child td,
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover,
+.admin-table tbody tr:hover {
+  background: var(--color-surface-muted);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.pagination__button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  transition: background var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.pagination__button:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.pagination__button.is-active {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-brand);
+}
+
+.tabs,
+.tab-list {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tabs__tab,
+.tab-list__tab,
+.tabs [role="tab"],
+.tab-list [role="tab"] {
+  min-height: 44px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.tabs__tab:hover,
+.tab-list__tab:hover,
+.tabs [role="tab"]:hover,
+.tab-list [role="tab"]:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-action);
+}
+
+.tabs__tab[aria-selected="true"],
+.tabs__tab[aria-current="page"],
+.tab-list__tab[aria-selected="true"],
+.tab-list__tab[aria-current="page"],
+.tabs [role="tab"][aria-selected="true"],
+.tab-list [role="tab"][aria-selected="true"] {
+  border-bottom-color: var(--color-action);
+  color: var(--color-action);
+}
+
+.tag {
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 0.75rem;
+}
+
+.table-wrap,
+.admin-table-wrap {
+  border-radius: 0.9rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.table th,
+.admin-table th {
+  padding-block: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table td,
+.admin-table td {
+  padding-block: 0.85rem;
+}

@@ -1,0 +1,28 @@
+.opportunity-card {
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+}
+
+.opportunity-card .card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.opportunity-card__footer {
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+.opportunity-card {
+  overflow: hidden;
+  border-radius: 1rem;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.opportunity-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+

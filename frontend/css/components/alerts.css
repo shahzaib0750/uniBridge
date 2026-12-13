@@ -1,0 +1,114 @@
+.alert {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+}
+
+.alert--success {
+  border-color: var(--color-success-border);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.alert--error {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.alert--warning {
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.alert--info {
+  border-color: var(--color-info-border);
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.toast-region {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 120;
+  display: grid;
+  gap: var(--space-2);
+  width: min(360px, calc(100vw - 2rem));
+}
+
+.toast {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.toast[data-type="success"] {
+  border-color: var(--color-success-border);
+}
+
+.toast[data-type="error"] {
+  border-color: var(--color-danger-border);
+}
+
+.toast[data-type="warning"] {
+  border-color: var(--color-warning-border);
+}
+
+.toast[data-type="info"] {
+  border-color: var(--color-info-border);
+}
+
+.loading,
+.empty-state,
+.error-state {
+  min-height: 10rem;
+  display: grid;
+  place-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  padding: var(--space-6);
+}
+
+.empty-state > div,
+.error-state > div {
+  max-width: var(--content-max);
+}
+
+.empty-state p,
+.error-state p {
+  margin-bottom: var(--space-4);
+}
+
+.empty-state p:last-child,
+.error-state p:last-child {
+  margin-bottom: 0;
+}
+
+.loading {
+  grid-template-rows: auto auto;
+}
+
+.loading::before {
+  width: 1.5rem;
+  height: 1.5rem;
+  content: "";
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-action);
+  border-radius: var(--radius-full);
+  animation: state-spinner 700ms linear infinite;
+}
+
+@keyframes state-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}

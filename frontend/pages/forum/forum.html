@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forum | UniBridge</title>
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/pages/forum.css">
+</head>
+<body>
+  <header class="navbar" data-navbar>
+    <div class="navbar__inner">
+      <a class="navbar__brand" href="../../index.html"><span class="navbar__brand-mark">UB</span>UniBridge</a>
+      <nav class="navbar__links">
+        <a class="navbar__link" href="../events/events.html">Events</a>
+        <a class="navbar__link" href="../opportunities/opportunities.html">Opportunities</a>
+        <a class="navbar__link" href="./forum.html">Forum</a>
+      </nav>
+      <div class="navbar__actions"><a class="button button--primary" href="../auth/login.html">Sign in</a></div>
+      <button class="button button--secondary navbar__toggle" type="button" data-navbar-toggle aria-expanded="false">Menu</button>
+    </div>
+  </header>
+  <main class="container section">
+    <div class="page-heading"><div><h1>Student forum</h1><p>Ask questions and share campus knowledge.</p></div></div>
+    <div class="listing-toolbar">
+      <div class="field"><label class="field__label" for="post-search">Search discussions</label><input class="search-field" id="post-search" type="search" placeholder="Search posts"></div>
+    </div>
+    <p><a class="button button--primary" href="./create-post.html">Create a discussion</a></p>
+    <div class="post-list" id="post-list"></div>
+  </main>
+  <script type="module" src="../../js/app.js"></script>
+  <script type="module" src="../../js/modules/community/forum.js"></script>
+</body>
+</html>

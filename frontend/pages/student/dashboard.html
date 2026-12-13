@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Dashboard | UniBridge</title>
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/pages/dashboard.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" data-sidebar>
+      <a class="sidebar__brand" href="./dashboard.html"><span class="navbar__brand-mark">UB</span> UniBridge</a>
+      <nav class="sidebar__nav" aria-label="Student navigation">
+        <a class="sidebar__link is-active" href="./dashboard.html">Dashboard</a>
+        <a class="sidebar__link" href="./profile.html">My profile</a>
+        <a class="sidebar__link" href="./students.html">Students</a>
+        <a class="sidebar__link" href="./mentorship.html">Mentorship</a>
+        <a class="sidebar__link" href="../events/events.html">Events</a>
+        <a class="sidebar__link" href="../opportunities/opportunities.html">Opportunities</a>
+        <a class="sidebar__link" href="../forum/forum.html">Forum</a>
+      </nav>
+    </aside>
+    <main class="app-main">
+      <button class="button button--secondary" type="button" data-sidebar-toggle aria-expanded="false">Menu</button>
+      <div class="page-heading">
+        <div><h1>Welcome, <span id="welcome-name">Student</span></h1><p>Your campus overview.</p></div>
+      </div>
+      <div class="dashboard-grid">
+        <section class="card"><div class="card__header"><h2>Profile</h2><a href="./profile.html">Edit</a></div><div class="card__body" id="profile-summary"><div class="loading">Loading...</div></div></section>
+        <section class="card"><div class="card__header"><h2>Upcoming events</h2><a href="../events/events.html">View all</a></div><div class="card__body" id="upcoming-events"><div class="loading">Loading...</div></div></section>
+        <section class="card"><div class="card__header"><h2>Latest opportunities</h2><a href="../opportunities/opportunities.html">View all</a></div><div class="card__body" id="latest-opportunities"><div class="loading">Loading...</div></div></section>
+        <section class="card"><div class="card__header"><h2>Mentorship requests</h2><a href="./mentorship.html">Manage</a></div><div class="card__body" id="mentorship-requests"><div class="loading">Loading...</div></div></section>
+        <section class="card"><div class="card__header"><h2>Recent discussions</h2><a href="../forum/forum.html">Open forum</a></div><div class="card__body" id="recent-discussions"><div class="loading">Loading...</div></div></section>
+        <section class="card"><div class="card__header"><h2>Quick navigation</h2></div><div class="card__body quick-links"><a class="quick-link" href="./students.html">Student directory</a><a class="quick-link" href="./mentorship.html">Find a mentor</a><a class="quick-link" href="../university/departments.html">Departments</a><a class="quick-link" href="../university/societies.html">Societies</a></div></section>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="../../js/app.js"></script>
+  <script type="module" src="../../js/modules/student/dashboard.js"></script>
+</body>
+</html>

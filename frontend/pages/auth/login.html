@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | UniBridge</title>
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/pages/auth.css">
+  </head>
+  <body>
+    <main class="auth-layout">
+      <aside class="auth-aside">
+        <a href="../../index.html" aria-label="UniBridge home">UniBridge</a>
+        <h1>Welcome back to your university community.</h1>
+        <p>Bahria University Lahore Campus</p>
+      </aside>
+      <section class="auth-main" aria-labelledby="login-title">
+        <div class="auth-card">
+          <div class="auth-card__title">
+            <h2 id="login-title">Sign in</h2>
+            <p>Use your UniBridge account credentials.</p>
+          </div>
+          <form id="login-form" class="form" novalidate>
+            <div class="field">
+              <label class="field__label" for="email">Email</label>
+              <input class="field__control" id="email" name="email" type="email" autocomplete="email" required>
+              <span class="field__error" id="email-error"></span>
+            </div>
+            <div class="field">
+              <label class="field__label" for="password">Password</label>
+              <div class="password-field">
+                <input class="field__control" id="password" name="password" type="password" autocomplete="current-password" required>
+                <button class="password-field__toggle" type="button" data-password-toggle="#password" aria-pressed="false">Show</button>
+              </div>
+              <span class="field__error" id="password-error"></span>
+            </div>
+            <button class="button button--primary button--full" type="submit">Sign in</button>
+          </form>
+          <p><a href="./forgot-password.html">Forgot password?</a></p>
+          <p>New to UniBridge? <a href="./register.html">Create a student account</a></p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="../../js/app.js"></script>
+    <script type="module" src="../../js/modules/auth/login.js"></script>
+  </body>
+</html>

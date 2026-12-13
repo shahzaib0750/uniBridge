@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create a Discussion | UniBridge</title>
+  <link rel="stylesheet" href="../../css/main.css"><link rel="stylesheet" href="../../css/pages/forum.css">
+</head>
+<body>
+  <header class="navbar"></header>
+  <main class="container section">
+    <div class="page-heading"><div><h1>Create a discussion</h1><p>Share a question or topic with your campus community.</p></div></div>
+    <form id="create-post-form" class="form card card__body">
+      <div class="field"><label class="field__label" for="title">Title</label><input class="field__control" id="title" name="title" required maxlength="160"></div>
+      <div class="field"><label class="field__label" for="category">Category</label><select class="field__control" id="category" name="category"><option value="General">General</option><option value="Academic">Academic</option><option value="Career">Career</option></select></div>
+      <div class="field"><label class="field__label" for="content">Content</label><textarea class="field__control" id="content" name="content" rows="7" required></textarea></div>
+      <button class="button button--primary" type="submit">Publish discussion</button>
+    </form>
+  </main>
+  <script type="module" src="../../js/app.js"></script>
+  <script type="module" src="../../js/modules/community/forum.js"></script>
+</body>
+</html>

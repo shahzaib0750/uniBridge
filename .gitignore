@@ -1,0 +1,25 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Build artifacts
+build/
+cmake-build-*/
+*.o
+*.a
+*.so
+
+# Logs and backups
+*.log
+*.dump
+*.backup
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+
+# Temporary files
+__pycache__/
+*.pyc

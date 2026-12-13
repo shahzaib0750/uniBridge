@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discussion | UniBridge</title>
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/pages/forum.css">
+</head>
+<body>
+  <header class="navbar" data-navbar>
+    <div class="navbar__inner">
+      <a class="navbar__brand" href="../../index.html"><span class="navbar__brand-mark">UB</span>UniBridge</a>
+      <nav class="navbar__links"><a class="navbar__link" href="./forum.html">Forum</a></nav>
+    </div>
+  </header>
+  <main class="container section">
+    <article class="card"><div class="card__body"><h1 id="post-title">Discussion</h1><div id="post-detail"><div class="loading" role="status">Loading discussion...</div></div></div></article>
+    <form id="comment-form" class="form card card__body comment-form" hidden>
+      <div class="field"><label class="field__label" for="comment">Add a comment</label><textarea class="field__control" id="comment" name="comment" rows="4" required></textarea></div>
+      <button class="button button--primary" type="submit">Add comment</button>
+    </form>
+  </main>
+  <script type="module" src="../../js/app.js"></script>
+  <script type="module" src="../../js/modules/community/forum.js"></script>
+</body>
+</html>

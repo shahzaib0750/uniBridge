@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="UniBridge student networking and university support platform">
+    <title>UniBridge | University Community</title>
+    <link rel="stylesheet" href="./css/main.css">
+    <link rel="stylesheet" href="./css/pages/landing.css">
+  </head>
+  <body>
+    <header class="navbar" data-navbar>
+      <div class="navbar__inner">
+        <a class="navbar__brand" href="./index.html" aria-label="UniBridge home">
+          <span class="navbar__brand-mark">UB</span>
+          <span>UniBridge</span>
+        </a>
+        <nav class="navbar__links" aria-label="Primary navigation">
+          <a class="navbar__link" href="#features">Features</a>
+          <a class="navbar__link" href="#how-it-works">How it works</a>
+          <a class="navbar__link" href="#community">Community</a>
+        </nav>
+        <div class="navbar__actions">
+          <a class="button button--ghost" href="./pages/auth/login.html">Sign in</a>
+          <a class="button button--primary" href="./pages/auth/register.html">Create account</a>
+        </div>
+        <button class="button button--secondary navbar__toggle" type="button" data-navbar-toggle aria-expanded="false" aria-label="Toggle navigation">
+          Menu
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero__inner">
+          <div>
+            <span class="hero__eyebrow">Bahria University Lahore Campus</span>
+            <h1>One campus. One connected community.</h1>
+            <p class="hero__copy">Meet peers, find mentors, discover opportunities, and stay informed about everything happening across your university.</p>
+            <div class="hero__actions">
+              <a class="button button--primary" href="./pages/auth/register.html">Join UniBridge</a>
+              <a class="button button--secondary" href="#features">Explore the platform</a>
+            </div>
+          </div>
+          <div class="hero__panel" aria-label="UniBridge community overview">
+            <div class="hero__panel-grid">
+              <div class="hero__stat"><strong>Student</strong><span>Profiles and directory</span></div>
+              <div class="hero__stat"><strong>Mentor</strong><span>Senior student guidance</span></div>
+              <div class="hero__stat"><strong>Events</strong><span>Campus updates</span></div>
+              <div class="hero__stat"><strong>Forum</strong><span>Community discussions</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tinted" id="features">
+        <div class="container">
+          <div class="section__heading">
+            <h2>Everything students need, in one place</h2>
+            <p>UniBridge brings university life, support, and opportunity together in a clear and dependable experience.</p>
+          </div>
+          <div class="grid grid--3">
+            <article class="card feature-card"><div class="card__body"><div class="feature-card__icon">01</div><h3>Find your network</h3><p>Discover students by department, semester, interests, and skills.</p></div></article>
+            <article class="card feature-card"><div class="card__body"><div class="feature-card__icon">02</div><h3>Learn from seniors</h3><p>Request mentorship and receive practical guidance from experienced students.</p></div></article>
+            <article class="card feature-card"><div class="card__body"><div class="feature-card__icon">03</div><h3>Never miss an opportunity</h3><p>Stay updated on scholarships, internships, events, and announcements.</p></div></article>
+            <article class="card feature-card"><div class="card__body"><div class="feature-card__icon">04</div><h3>Join discussions</h3><p>Ask questions, share knowledge, and contribute to a respectful campus forum.</p></div></article>
+            <article class="card feature-card"><div class="card__body"><div class="feature-card__icon">05</div><h3>Know your university</h3><p>Find departments, societies, contacts, and essential campus information.</p></div></article>
+            <article class="card feature-card"><div class="card__body"><div class="feature-card__icon">06</div><h3>Move forward together</h3><p>Build meaningful connections that support academic and professional growth.</p></div></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how-it-works">
+        <div class="container">
+          <div class="section__heading"><h2>Simple from the first step</h2><p>Get connected with a focused experience designed for students.</p></div>
+          <div class="grid grid--3 steps">
+            <article class="card step"><h3>Create your profile</h3><p>Add your academic details, interests, and skills.</p></article>
+            <article class="card step"><h3>Explore the community</h3><p>Discover people, societies, discussions, and opportunities.</p></article>
+            <article class="card step"><h3>Take action</h3><p>Send a mentorship request or contribute to the forum.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tinted" id="community">
+        <div class="container">
+          <div class="cta">
+            <h2>Build a stronger campus community</h2>
+            <p>Connect with classmates and make campus opportunities easier to find.</p>
+            <a class="button button--secondary" href="./pages/auth/register.html">Create a student account</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div data-site-footer></div>
+    <script type="module" src="./js/modules/landing.js"></script>
+  </body>
+</html>

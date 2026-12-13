@@ -1,0 +1,119 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field__label {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.field__control,
+.search-field {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid var(--color-border);
+  border-radius: 0.625rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 0.625rem 0.75rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.field__control:hover,
+.search-field:hover {
+  border-color: var(--color-border-strong);
+}
+
+.field__control:focus,
+.search-field:focus {
+  border-color: var(--color-action);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.field__control::placeholder,
+.search-field::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.field__control:disabled,
+.search-field:disabled {
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.field__control[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.field__control[aria-invalid="true"]:focus {
+  box-shadow: var(--focus-ring-danger);
+}
+
+.field__control:is(select) {
+  cursor: pointer;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-action);
+}
+
+textarea.field__control {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.field__error {
+  min-height: 1.25em;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.password-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.password-field .field__control {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.password-field__toggle {
+  min-width: 78px;
+  border: 1px solid var(--color-border);
+  border-left: 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--color-surface);
+  cursor: pointer;
+  color: var(--color-action);
+  font-weight: var(--font-weight-semibold);
+}
+
+.field__control,
+.search-field,
+.password-field__toggle {
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 620px) {
+  .form__row {
+    grid-template-columns: 1fr;
+  }
+}
