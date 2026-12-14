@@ -1,5 +1,7 @@
 import { requireRole } from "../../services/auth.service.js";
 import { getAdminEvents, createAdminEvent, deleteAdminEvent, updateAdminEvent } from "../../services/admin.service.js";
+import { demoEvents, formatDemoDate } from "../../data/demo-data.js";
+import { demoNotice, loadRealOrDemo } from "../../data/demo-utils.js";
 import { createLoader } from "../../components/loader.js";
 import { createErrorState, createEmptyState } from "../../components/states.js";
 import { replaceChildren, createElement, setBusy } from "../../utils/dom.js";
@@ -11,9 +13,9 @@ if (requireRole(["admin"], "/pages/auth/login.html")) {
 
   const load = async () => {
     replaceChildren(list, createLoader());
+    const result = await loadRealOrDemo(getAdminEvents, demoEvents);
     try {
-      const result = await getAdminEvents();
-      const events = Array.isArray(result) ? result : result.items || result.data || [];
+      const events = result.items;
       if (!events.length) {
         replaceChildren(list, createEmptyState("No events are available."));
         return;
@@ -21,6 +23,16 @@ if (requireRole(["admin"], "/pages/auth/login.html")) {
       const cards = events.map((event) => {
         const card = createElement("article", "card");
         const body = createElement("div", "card__body");
+        if (result.isDemo) {
+          body.append(
+            createElement("span", "demo-kicker", event.category || "Campus event"),
+            createElement("h3", "", event.title || "Untitled event"),
+            createElement("p", "student-card__meta", `${formatDemoDate(event.date, { dateStyle: "long", timeStyle: "short" })} · ${event.venue || "Venue unavailable"}`),
+            createElement("p", "", event.description || "")
+          );
+          card.append(body);
+          return card;
+        }
         body.append(createElement("h3", "", event.title || "Untitled event"), createElement("p", "", `${event.date || "Date unavailable"} · ${event.venue || "Venue unavailable"}`));
         const editForm = createElement("form", "form");
         editForm.append(
@@ -79,7 +91,7 @@ if (requireRole(["admin"], "/pages/auth/login.html")) {
         card.append(body);
         return card;
       });
-      replaceChildren(list, ...cards);
+      replaceChildren(list, ...(result.isDemo ? [demoNotice(true, result.error)] : []), ...cards);
     } catch (error) {
       replaceChildren(list, createErrorState(error.message, "Try again", load));
     }

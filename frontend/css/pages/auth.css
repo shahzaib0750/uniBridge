@@ -96,3 +96,24 @@
     box-shadow: var(--shadow-sm);
   }
 }
+
+.auth-layout {
+  background: #050505;
+}
+
+.auth-aside {
+  background:
+    radial-gradient(circle at 15% 88%, rgba(125, 255, 0, 0.12), transparent 35%),
+    #050505;
+  color: #fff;
+}
+
+.auth-aside a,
+.auth-aside h1 {
+  color: #fff;
+}
+
+.auth-card {
+  background: rgba(18, 18, 18, 0.96);
+  color: #fff;
+}

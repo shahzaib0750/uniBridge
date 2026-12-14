@@ -1,5 +1,6 @@
 import { requireRole, getSavedUser } from "../../services/auth.service.js";
 import { getPosts } from "../../services/forum.service.js";
+import { demoNotice, getDemoPosts, loadRealOrDemo } from "../../data/demo-utils.js";
 import { createLoader } from "../../components/loader.js";
 import { createErrorState, createEmptyState } from "../../components/states.js";
 import { createElement, replaceChildren } from "../../utils/dom.js";
@@ -9,10 +10,10 @@ if (requireRole(["student", "admin", "administrator"], "/pages/auth/login.html")
   const user = getSavedUser();
   const load = async () => {
     replaceChildren(list, createLoader());
+    const result = await loadRealOrDemo(getPosts, getDemoPosts());
     try {
-      const result = await getPosts();
-      const allPosts = Array.isArray(result) ? result : result.items || result.data || [];
-      const mine = allPosts.filter((post) =>
+      const allPosts = result.items;
+      const mine = result.isDemo ? allPosts.slice(0, 5) : allPosts.filter((post) =>
         (user.id && String(post.authorId) === String(user.id)) ||
         (user.email && String(post.authorEmail).toLowerCase() === String(user.email).toLowerCase())
       );
@@ -34,7 +35,7 @@ if (requireRole(["student", "admin", "administrator"], "/pages/auth/login.html")
         card.append(body);
         return card;
       });
-      replaceChildren(list, ...rows);
+      replaceChildren(list, ...(result.isDemo ? [demoNotice(true, result.error)] : []), ...rows);
     } catch (error) {
       replaceChildren(list, createErrorState(error.message, "Try again", load));
     }

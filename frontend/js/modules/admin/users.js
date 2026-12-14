@@ -1,5 +1,7 @@
 import { requireRole } from "../../services/auth.service.js";
 import { getAdminUsers, updateAdminUser } from "../../services/admin.service.js";
+import { demoStudents } from "../../data/demo-data.js";
+import { demoNotice, loadRealOrDemo, readDemoState, writeDemoState } from "../../data/demo-utils.js";
 import { createLoader } from "../../components/loader.js";
 import { createErrorState, createEmptyState } from "../../components/states.js";
 import { replaceChildren, createElement } from "../../utils/dom.js";
@@ -17,9 +19,9 @@ if (requireRole(["admin"], "/pages/auth/login.html")) {
       return row;
     };
     replaceChildren(list, stateRow(createLoader()));
+    const result = await loadRealOrDemo(getAdminUsers, demoStudents.map((student) => ({ ...student, role: "student", status: "active" })));
     try {
-      const result = await getAdminUsers();
-      const users = Array.isArray(result) ? result : result.items || result.data || [];
+      const users = result.isDemo ? readDemoState("admin-users", result.items) : result.items;
       if (!users.length) {
         replaceChildren(list, stateRow(createEmptyState("No users are available.")));
         return;
@@ -33,9 +35,16 @@ if (requireRole(["admin"], "/pages/auth/login.html")) {
         const actions = createElement("td");
         const details = createElement("a", "button button--ghost", "Details");
         details.href = `/pages/admin/user-details.html?id=${encodeURIComponent(user.id)}`;
-        const promote = createElement("button", "button button--secondary", user.role === "admin" ? "Make student" : "Make admin");
+        const promote = createElement("button", "button button--secondary", result.isDemo ? `${user.role === "admin" ? "Make student" : "Make admin"} (demo)` : user.role === "admin" ? "Make student" : "Make admin");
         promote.type = "button";
         promote.addEventListener("click", async () => {
+          if (result.isDemo) {
+            const current = readDemoState("admin-users", result.items);
+            writeDemoState("admin-users", current.map((item) => item.id === user.id ? { ...item, role: item.role === "admin" ? "student" : "admin" } : item));
+            showToast("Demo role updated in this browser only.", "success");
+            load();
+            return;
+          }
           try {
             await updateAdminUser(user.id, { role: user.role === "admin" ? "student" : "admin" });
             showToast("User role updated.", "success");
@@ -44,9 +53,16 @@ if (requireRole(["admin"], "/pages/auth/login.html")) {
             showToast(error.message, "error");
           }
         });
-        const toggleStatus = createElement("button", "button button--secondary", user.status === "inactive" ? "Activate" : "Deactivate");
+        const toggleStatus = createElement("button", "button button--secondary", result.isDemo ? `${user.status === "inactive" ? "Activate" : "Deactivate"} (demo)` : user.status === "inactive" ? "Activate" : "Deactivate");
         toggleStatus.type = "button";
         toggleStatus.addEventListener("click", async () => {
+          if (result.isDemo) {
+            const current = readDemoState("admin-users", result.items);
+            writeDemoState("admin-users", current.map((item) => item.id === user.id ? { ...item, status: item.status === "inactive" ? "active" : "inactive" } : item));
+            showToast("Demo status updated in this browser only.", "success");
+            load();
+            return;
+          }
           try {
             await updateAdminUser(user.id, { status: user.status === "inactive" ? "active" : "inactive" });
             showToast("User status updated.", "success");
@@ -59,7 +75,10 @@ if (requireRole(["admin"], "/pages/auth/login.html")) {
         row.append(name, email, role, status, actions);
         return row;
       });
-      replaceChildren(list, ...rows);
+      if (result.isDemo) {
+        const noticeRow = stateRow(demoNotice(true, result.error));
+        replaceChildren(list, noticeRow, ...rows);
+      } else replaceChildren(list, ...rows);
     } catch (error) {
       const row = createElement("tr");
       const cell = createElement("td");

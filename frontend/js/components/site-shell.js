@@ -4,6 +4,13 @@ import { createFooter } from "./footer.js";
 import { createElement, replaceChildren } from "../utils/dom.js";
 import { showToast } from "./toast.js";
 import { initNavbar } from "./navbar.js";
+import { demoNotifications } from "../data/demo-data.js";
+import { isDemoMode, readDemoState, writeDemoState } from "../data/demo-utils.js";
+
+function getDemoModeLink(href) {
+  const active = isDemoMode();
+  return [active ? "Exit demo mode" : "Try demo mode", `${href}?demo=${active ? "false" : "true"}`, "grid"];
+}
 
 const publicNavigation = [
   { label: "Home", href: "/index.html" },
@@ -32,12 +39,17 @@ const publicNavigation = [
     ],
   },
   { label: "Forum", href: "/pages/forum/forum.html" },
+  { label: isDemoMode() ? "Exit demo mode" : "Try demo", href: `/pages/university/departments.html?demo=${isDemoMode() ? "false" : "true"}` },
+  { label: "Messages · Demo", href: "/pages/chat.html" },
 ];
 
 const studentSections = [
   {
     label: "Workspace",
-    links: [["Dashboard", "/pages/student/dashboard.html", "grid"]],
+    links: [
+      ["Dashboard", "/pages/student/dashboard.html", "grid"],
+      getDemoModeLink("/pages/student/dashboard.html"),
+    ],
   },
   {
     label: "Discover",
@@ -53,6 +65,7 @@ const studentSections = [
       ["Opportunities", "/pages/opportunities/opportunities.html", "briefcase"],
       ["Community", "/pages/forum/forum.html", "chat"],
       ["Notifications", "#notifications", "bell"],
+      ["Messages", "/pages/chat.html", "chat"],
       ["University", "/pages/university/departments.html", "building"],
     ],
   },
@@ -68,7 +81,10 @@ const studentSections = [
 const adminSections = [
   {
     label: "Workspace",
-    links: [["Overview", "/pages/admin/dashboard.html", "grid"]],
+    links: [
+      ["Overview", "/pages/admin/dashboard.html", "grid"],
+      getDemoModeLink("/pages/admin/dashboard.html"),
+    ],
   },
   {
     label: "Management",
@@ -155,6 +171,7 @@ function sidebarLinkIsActive(label, href) {
   if (label === "Events") return path.startsWith("/pages/events/");
   if (label === "Opportunities") return path.startsWith("/pages/opportunities/");
   if (label === "Community") return path.startsWith("/pages/forum/");
+  if (label === "Messages") return path === "/pages/chat.html";
   if (label === "University") return path.startsWith("/pages/university/");
   if (label === "My profile") return path === "/pages/student/profile.html";
   if (label === "Settings") {
@@ -393,6 +410,12 @@ function createNotificationControl() {
   const markAll = createElement("button", "button button--ghost", "Mark all read");
   markAll.type = "button";
   markAll.addEventListener("click", async () => {
+    if (showingDemo) {
+      writeDemoState("read-notifications", demoNotifications.map((item) => item.id));
+      dot.hidden = true;
+      loadNotifications();
+      return;
+    }
     try {
       await apiRequest(API_ENDPOINTS.notifications.readAll, { method: "PATCH" });
       dot.hidden = true;
@@ -404,25 +427,60 @@ function createNotificationControl() {
   panelHeader.append(markAll);
   const body = createElement("div", "notification-panel__body");
   panel.append(panelHeader, body);
+  let showingDemo = false;
 
   async function loadNotifications() {
     replaceChildren(body, createElement("p", "notification-panel__empty", "Loading notifications…"));
+    if (isDemoMode()) {
+      showingDemo = true;
+      renderItems(demoNotifications);
+      return;
+    }
     try {
       const result = await apiRequest(API_ENDPOINTS.notifications.list);
       const items = result?.items || [];
+      showingDemo = items.length === 0;
+      renderItems(showingDemo ? demoNotifications : items);
+    } catch (error) {
+      showingDemo = true;
+      renderItems(demoNotifications, error);
+    }
+  }
+
+  function renderItems(sourceItems, error = null) {
+      const readIds = readDemoState("read-notifications", []);
+      const items = showingDemo
+        ? sourceItems.map((item) => ({ ...item, is_read: item.is_read || readIds.includes(item.id) }))
+        : sourceItems;
+      replaceChildren(body);
+      if (showingDemo) {
+        const notice = createElement("p", "demo-notice", error
+          ? `Demo notifications · Live notifications unavailable (${error.message}).`
+          : "Demo notifications · Sample alerts only.");
+        body.append(notice);
+      }
       if (!items.length) {
         replaceChildren(body, createElement("p", "notification-panel__empty", "You’re all caught up."));
         return;
       }
-      replaceChildren(body, ...items.slice(0, 8).map((item) => {
+      body.append(...items.slice(0, 8).map((item) => {
         const row = createElement("button", "notification-item");
         row.type = "button";
         row.append(
           createElement("span", "notification-item__title", item.title || "Notification"),
-          createElement("span", "notification-item__copy", item.message || "")
+          createElement("span", "notification-item__copy", `${item.message || ""}${item.date ? ` · ${new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(item.date))}` : ""}`)
         );
         if (item.is_read !== true && item.is_read !== "true") row.classList.add("is-unread");
         row.addEventListener("click", async () => {
+          if (showingDemo) {
+            const updated = [...new Set([...readDemoState("read-notifications", []), item.id])];
+            writeDemoState("read-notifications", updated);
+            row.classList.remove("is-unread");
+            row.classList.add("is-read");
+            await updateUnreadCount();
+            if (item.href) window.location.assign(item.href);
+            return;
+          }
           if (item.id) {
             try {
               await apiRequest(`${API_ENDPOINTS.notifications.list}/${encodeURIComponent(item.id)}/read`, {
@@ -437,17 +495,20 @@ function createNotificationControl() {
         });
         return row;
       }));
-    } catch (error) {
-      replaceChildren(body, createElement("p", "notification-panel__empty", error.message));
-    }
   }
 
   async function updateUnreadCount() {
+    if (isDemoMode()) {
+      const readIds = readDemoState("read-notifications", []);
+      dot.hidden = demoNotifications.every((item) => item.is_read || readIds.includes(item.id));
+      return;
+    }
     try {
       const result = await apiRequest(API_ENDPOINTS.notifications.unreadCount);
       dot.hidden = Number(result?.count || 0) <= 0;
     } catch (error) {
-      showToast(error.message, "error");
+      const readIds = readDemoState("read-notifications", []);
+      dot.hidden = demoNotifications.every((item) => item.is_read || readIds.includes(item.id));
     }
   }
 

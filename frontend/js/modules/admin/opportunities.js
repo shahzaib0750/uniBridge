@@ -1,5 +1,7 @@
 import { requireRole } from "../../services/auth.service.js";
 import { getAdminOpportunities, createAdminOpportunity, updateAdminOpportunity } from "../../services/admin.service.js";
+import { demoOpportunities, formatDemoDate } from "../../data/demo-data.js";
+import { demoNotice, loadRealOrDemo } from "../../data/demo-utils.js";
 import { createLoader } from "../../components/loader.js";
 import { createErrorState, createEmptyState } from "../../components/states.js";
 import { replaceChildren, createElement, setBusy } from "../../utils/dom.js";
@@ -11,9 +13,9 @@ if (requireRole(["admin"], "/pages/auth/login.html")) {
 
   const load = async () => {
     replaceChildren(list, createLoader());
+    const result = await loadRealOrDemo(getAdminOpportunities, demoOpportunities);
     try {
-      const result = await getAdminOpportunities();
-      const opportunities = Array.isArray(result) ? result : result.items || result.data || [];
+      const opportunities = result.items;
       if (!opportunities.length) {
         replaceChildren(list, createEmptyState("No opportunities are available."));
         return;
@@ -21,6 +23,17 @@ if (requireRole(["admin"], "/pages/auth/login.html")) {
       const cards = opportunities.map((opportunity) => {
         const card = createElement("article", "card");
         const body = createElement("div", "card__body");
+        if (result.isDemo) {
+          body.append(
+            createElement("span", "demo-kicker", opportunity.type || "Opportunity"),
+            createElement("h3", "", opportunity.title || "Untitled opportunity"),
+            createElement("p", "student-card__meta", `${opportunity.organization || "Organization"} · Deadline ${formatDemoDate(opportunity.deadline)}`),
+            createElement("p", "", opportunity.description || ""),
+            createElement("p", "demo-muted", opportunity.requirements || "")
+          );
+          card.append(body);
+          return card;
+        }
         body.append(createElement("h3", "", opportunity.title || "Untitled opportunity"), createElement("p", "", `${opportunity.type || "Opportunity"} · Deadline: ${opportunity.deadline || "Not provided"}`));
         const editForm = createElement("form", "form");
         editForm.dataset.opportunityEdit = "";
@@ -56,7 +69,7 @@ if (requireRole(["admin"], "/pages/auth/login.html")) {
         card.append(body);
         return card;
       });
-      replaceChildren(list, ...cards);
+      replaceChildren(list, ...(result.isDemo ? [demoNotice(true, result.error)] : []), ...cards);
     } catch (error) {
       replaceChildren(list, createErrorState(error.message, "Try again", load));
     }

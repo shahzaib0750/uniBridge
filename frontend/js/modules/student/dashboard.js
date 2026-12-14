@@ -1,10 +1,12 @@
 import { requireRole, getSavedUser } from "../../services/auth.service.js";
 import { getMyProfile } from "../../services/student.service.js";
 import { getMentorshipRequests } from "../../services/mentorship.service.js";
-import { apiRequest, API_ENDPOINTS } from "../../services/api.js";
-import { createLoader } from "../../components/loader.js";
-import { createErrorState } from "../../components/states.js";
-import { replaceChildren } from "../../utils/dom.js";
+import { getEvents } from "../../services/event.service.js";
+import { getOpportunities } from "../../services/opportunity.service.js";
+import { getPosts } from "../../services/forum.service.js";
+import { demoEvents, demoMentorshipRequests, demoOpportunities, demoPosts, demoStudents, formatDemoDate } from "../../data/demo-data.js";
+import { demoNotice, isDemoMode, loadRealOrDemo, readDemoState } from "../../data/demo-utils.js";
+import { createElement, replaceChildren } from "../../utils/dom.js";
 
 if (requireRole(["student"], "/pages/auth/login.html")) {
   const user = getSavedUser();
@@ -12,39 +14,54 @@ if (requireRole(["student"], "/pages/auth/login.html")) {
 
   const load = async () => {
     const containers = ["profile-summary", "upcoming-events", "latest-opportunities", "mentorship-requests", "recent-discussions"];
-    containers.forEach((id) => replaceChildren(document.querySelector(`#${id}`), createLoader()));
+    const [events, opportunities, requests, posts] = await Promise.all([
+      loadRealOrDemo(getEvents, demoEvents),
+      loadRealOrDemo(getOpportunities, demoOpportunities),
+      loadRealOrDemo(getMentorshipRequests, demoMentorshipRequests),
+      loadRealOrDemo(getPosts, demoPosts),
+    ]);
 
-    const requests = [
-      getMyProfile().catch((error) => ({ error })),
-      apiRequest(API_ENDPOINTS.events).catch((error) => ({ error })),
-      apiRequest(API_ENDPOINTS.opportunities).catch((error) => ({ error })),
-      getMentorshipRequests().catch((error) => ({ error })),
-      apiRequest(API_ENDPOINTS.forumPosts).catch((error) => ({ error })),
+    let profile;
+    let profileDemo = false;
+    let profileError = null;
+    try {
+      if (isDemoMode()) throw new Error("Demo mode is enabled.");
+      profile = await getMyProfile();
+      if (!profile || !profile.department) throw new Error("No student profile is available yet.");
+    } catch (error) {
+      profile = demoStudents[0];
+      profileDemo = true;
+      profileError = error;
+    }
+
+    const profileCard = document.querySelector(`#${containers[0]}`);
+    replaceChildren(profileCard,
+      ...(profileDemo ? [demoNotice(true, profileError)] : []),
+      createElement("strong", "", profile.fullName || profile.name || user?.fullName || "Student"),
+      createElement("p", "student-card__meta", `${profile.department || "Department unavailable"} · Semester ${profile.semester || "-"}`),
+      createElement("p", "", (profile.interests || []).join(" · ") || profile.bio || "")
+    );
+
+    const records = [
+      [events, "upcoming-events", (item) => `${item.title} · ${formatDemoDate(item.date)}`, "../events/events.html"],
+      [opportunities, "latest-opportunities", (item) => `${item.title} · ${item.organization}`, "../opportunities/opportunities.html"],
+      [{ ...requests, items: requests.isDemo ? readDemoState("mentorship-requests", requests.items) : requests.items }, "mentorship-requests", (item) => `${item.otherStudentName || item.studentName} · ${item.status}`, "./mentorship.html"],
+      [posts, "recent-discussions", (item) => item.title, "../forum/forum.html"],
     ];
-    const results = await Promise.all(requests);
-
-    results.forEach((result, index) => {
-      const container = document.querySelector(`#${containers[index]}`);
-      if (result.error) {
-        replaceChildren(container, createErrorState(result.error.message, "Retry", load));
-      } else {
-        if (index === 0 && result && !Array.isArray(result)) {
-          const profile = document.createElement("p");
-          profile.textContent = `${result.department || "Department unavailable"} · Semester ${result.semester || "-"}`;
-          replaceChildren(container, profile);
-          return;
-        }
-        const items = Array.isArray(result) ? result : result.items || result.data || [];
-        if (!items.length) {
-          replaceChildren(container, document.createTextNode("No records are available."));
-          return;
-        }
-        replaceChildren(container, ...items.slice(0, 3).map((item) => {
-          const p = document.createElement("p");
-          p.textContent = item.title || item.name || item.fullName || item.status || "Record";
-          return p;
-        }));
-      }
+    records.forEach(([result, id, label, href]) => {
+      const container = document.querySelector(`#${id}`);
+      const items = id === "upcoming-events"
+        ? result.items.filter((item) => new Date(item.date) >= new Date())
+        : result.items;
+      const children = [];
+      if (result.isDemo) children.push(demoNotice(true, result.error));
+      children.push(...items.slice(0, 3).map((item) => {
+        const link = createElement("a", "demo-dashboard-link", label(item));
+        link.href = href;
+        return link;
+      }));
+      if (!items.length) children.push(createElement("p", "demo-muted", "No records are available."));
+      replaceChildren(container, ...children);
     });
   };
 

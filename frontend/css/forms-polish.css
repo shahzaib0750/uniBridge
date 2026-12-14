@@ -1,0 +1,157 @@
+.field__label {
+  color: #f5f5f5;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.field__control,
+.search-field {
+  color-scheme: dark;
+  min-height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  background: #191919;
+  color: #fff;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.9375rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.field__control:hover,
+.search-field:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: #1d1d1d;
+}
+
+.field__control:focus,
+.search-field:focus {
+  border-color: #7dff00;
+  outline: none;
+  background: #1b1b1b;
+  box-shadow: 0 0 0 4px rgba(125, 255, 0, 0.17);
+}
+
+.field__control::placeholder,
+.search-field::placeholder {
+  color: #aaa;
+  opacity: 1;
+}
+
+.field__control[aria-invalid="true"] {
+  border-color: #ff7777;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.13);
+}
+
+.field__error {
+  min-height: 0;
+  color: #ff9a9a;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.form {
+  gap: 1.25rem;
+}
+
+.field {
+  gap: 0.55rem;
+}
+
+.password-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+
+.password-field .field__control {
+  min-width: 0;
+  border-radius: 14px 0 0 14px;
+}
+
+.password-field__toggle {
+  min-width: 76px;
+  min-height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-left: 0;
+  border-radius: 0 14px 14px 0;
+  background: #242424;
+  color: #a4ff4b;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.password-field__toggle:hover {
+  background: #303030;
+  color: #c1ff8a;
+}
+
+.password-field__toggle:focus-visible,
+.button:focus-visible {
+  outline: 2px solid #7dff00;
+  outline-offset: 3px;
+}
+
+.auth-layout {
+  min-height: 100svh;
+}
+
+.auth-main {
+  min-width: 0;
+}
+
+.auth-card {
+  display: block;
+  padding: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.auth-card__title {
+  margin-bottom: 1.75rem;
+}
+
+.auth-card__title h2 {
+  margin-bottom: 0.6rem;
+  line-height: 1.2;
+}
+
+.auth-card__title p,
+.auth-card > p {
+  color: #bdbdbd;
+  line-height: 1.6;
+}
+
+.auth-card > p {
+  margin-top: 1.1rem;
+}
+
+.auth-card .button--full {
+  min-height: 50px;
+  margin-top: 0.25rem;
+  font-weight: 700;
+}
+
+.auth-card .alert {
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 760px) {
+  .auth-layout {
+    min-height: 100svh;
+  }
+
+  .auth-aside {
+    min-height: 170px;
+  }
+
+  .auth-card {
+    padding: clamp(1.25rem, 5vw, 1.75rem);
+  }
+}
+
+@media (max-width: 420px) {
+  .password-field__toggle {
+    min-width: 68px;
+  }
+}

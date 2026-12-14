@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Messages | UniBridge</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <main class="app-main">
+      <div class="page-heading">
+        <div><h1>Messages</h1><p>Keep up with student conversations.</p></div>
+      </div>
+      <p class="demo-notice" role="note">Interactive demo · Messages are stored only in this browser and are not delivered to other students.</p>
+      <section class="demo-chat" aria-label="Demo messaging interface">
+        <aside class="demo-chat__list" aria-label="Conversations">
+          <label class="field__label" for="chat-search">Search conversations</label>
+          <input class="search-field" id="chat-search" type="search" placeholder="Find a student">
+          <div id="chat-conversations"></div>
+        </aside>
+        <section class="demo-chat__main" aria-label="Selected conversation">
+          <header class="demo-chat__header" id="chat-header"></header>
+          <div class="demo-chat__history" id="chat-history" aria-live="polite"></div>
+          <form class="demo-chat__compose" id="chat-form">
+            <label class="sr-only" for="chat-message">Write a message</label>
+            <textarea class="field__control" id="chat-message" maxlength="1000" placeholder="Write a demo message…" required></textarea>
+            <button class="button button--primary" type="submit">Send demo message</button>
+          </form>
+        </section>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../js/app.js"></script>
+  <script type="module" src="../js/modules/chat.js"></script>
+</body>
+</html>
