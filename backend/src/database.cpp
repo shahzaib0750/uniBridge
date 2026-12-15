@@ -2,31 +2,99 @@
 
 #include "helpers.h"
 
-#include <utility>
 #include <iostream>
 
 Database::Database(std::string connection)
-    : conninfo(std::move(connection)) {}
+    : conninfo(connection) {}
 
 PGconn* Database::connect() const {
     return PQconnectdb(conninfo.c_str());
 }
 
+QueryParameters queryParameters() {
+    QueryParameters parameters = {0, {"", "", "", "", "", "", "", ""}};
+    return parameters;
+}
+
+QueryParameters queryParameters(const std::string& first) {
+    QueryParameters parameters = {1, {first, "", "", "", "", "", "", ""}};
+    return parameters;
+}
+
+QueryParameters queryParameters(const std::string& first,
+                                const std::string& second) {
+    QueryParameters parameters = {2, {first, second, "", "", "", "", "", ""}};
+    return parameters;
+}
+
+QueryParameters queryParameters(const std::string& first,
+                                const std::string& second,
+                                const std::string& third) {
+    QueryParameters parameters = {3, {first, second, third, "", "", "", "", ""}};
+    return parameters;
+}
+
+QueryParameters queryParameters(const std::string& first,
+                                const std::string& second,
+                                const std::string& third,
+                                const std::string& fourth) {
+    QueryParameters parameters = {
+        4, {first, second, third, fourth, "", "", "", ""}};
+    return parameters;
+}
+
+QueryParameters queryParameters(const std::string& first,
+                                const std::string& second,
+                                const std::string& third,
+                                const std::string& fourth,
+                                const std::string& fifth) {
+    QueryParameters parameters = {
+        5, {first, second, third, fourth, fifth, "", "", ""}};
+    return parameters;
+}
+
+QueryParameters queryParameters(const std::string& first,
+                                const std::string& second,
+                                const std::string& third,
+                                const std::string& fourth,
+                                const std::string& fifth,
+                                const std::string& sixth) {
+    QueryParameters parameters = {
+        6, {first, second, third, fourth, fifth, sixth, "", ""}};
+    return parameters;
+}
+
+QueryParameters queryParameters(const std::string& first,
+                                const std::string& second,
+                                const std::string& third,
+                                const std::string& fourth,
+                                const std::string& fifth,
+                                const std::string& sixth,
+                                const std::string& seventh) {
+    QueryParameters parameters = {
+        7, {first, second, third, fourth, fifth, sixth, seventh, ""}};
+    return parameters;
+}
+
 PGresult* Database::query(const char* sql,
-                          const std::vector<std::string>& params) const {
+                          const QueryParameters& parameters) const {
     PGconn* connection = connect();
     if (!connection || PQstatus(connection) != CONNECTION_OK) {
-        if (connection) PQfinish(connection);
+        if (connection != nullptr) {
+            PQfinish(connection);
+        }
         return nullptr;
     }
-    std::vector<const char*> values(params.size());
-    std::vector<int> lengths(params.size());
-    for (size_t i = 0; i < params.size(); ++i) {
-        values[i] = params[i].c_str();
-        lengths[i] = static_cast<int>(params[i].size());
+
+    const char* values[8];
+    int lengths[8];
+    for (int index = 0; index < parameters.count; ++index) {
+        values[index] = parameters.values[index].c_str();
+        lengths[index] = static_cast<int>(parameters.values[index].size());
     }
-    PGresult* result = PQexecParams(connection, sql, static_cast<int>(params.size()),
-                                    nullptr, values.data(), lengths.data(), nullptr, 0);
+
+    PGresult* result = PQexecParams(connection, sql, parameters.count,
+                                    nullptr, values, lengths, nullptr, 0);
     PQfinish(connection);
     return result;
 }

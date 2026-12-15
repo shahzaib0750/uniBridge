@@ -169,7 +169,7 @@ The server enables:
 
 ### PostgreSQL data access
 
-`Database::connect()` calls `PQconnectdb()` using the connection string. `Database::query()` opens a connection for every call, checks status, converts `std::vector<std::string>` parameters to libpq `PQexecParams` values, executes the SQL, and closes the connection. `PGresult*` and `PGconn*` are raw pointer types returned by libpq.
+`Database::connect()` calls `PQconnectdb()` using the connection string. `Database::query()` opens a connection for every call, checks status, converts a `QueryParameters` struct containing a fixed string array into libpq `PQexecParams` values, executes the SQL, and closes the connection. `PGresult*` and `PGconn*` are raw pointer types returned by libpq.
 
 The caller is responsible for:
 
@@ -179,7 +179,7 @@ The caller is responsible for:
 - calling `PQclear(result)`;
 - closing setup connections.
 
-`rowToJson()` converts a result row into nlohmann JSON. It converts `true`/`false` strings to booleans and all other values to strings; `NULL` becomes JSON `null`.
+`rowToJson()` converts a result row into nlohmann JSON. `rowsToJson()` repeats that operation with a simple loop. It converts `true`/`false` strings to booleans and all other values to strings; `NULL` becomes JSON `null`.
 
 The startup SQL block duplicates much of `001_init.sql`. The migration file is the documented schema artifact, but the running server also tries to create the tables.
 
@@ -196,7 +196,7 @@ JWT access tokens contain `sub`, `role`, `iat`, and `exp`. They are HS256 HMAC-S
 5. decodes the payload;
 6. rejects expired or malformed payloads.
 
-Protected routes call `bearerUser()`, which reads `Authorization: Bearer <token>`. `bearerUser()` is not role-aware. Route lambdas compare the JWT `role` value separately for admin and content-management authorization.
+Protected routes call `bearerUser()`, which reads `Authorization: Bearer <token>` and returns an `AuthUser` struct containing a validity flag and decoded JSON. Route functions compare the JWT `role` value separately for admin and content-management authorization.
 
 Refresh tokens are cryptographic random 32-byte values, base64-url encoded and stored as HMAC-SHA256 hashes in `refresh_tokens`. Login adds a 30-day token only in the `/api/v1` login route. Logout hashes the supplied refresh token and revokes it. `/api/v1/auth/refresh` checks it and rotates it.
 
@@ -220,7 +220,7 @@ Some `/api/v1` routes return `{"items": [...]}` inside `data`, and others return
 
 ### Error handling
 
-The code does not use exceptions for normal route execution except for JSON parsing and a few `std::stoi` calls. Each route tests database availability and SQL status approximately as needed. Missing or invalid JSON normally produces HTTP 400. Missing authentication produces 401. Role failures produce 403. Missing records produce 404. Duplicate/conflict failures produce 409. Password reset/unimplemented behavior produces 501. Database connection failure produces 503.
+The code uses exceptions only when parsing JSON. Each route tests database availability and SQL status approximately as needed. Missing or invalid JSON normally produces HTTP 400. Missing authentication produces 401. Role failures produce 403. Missing records produce 404. Duplicate/conflict failures produce 409. Password reset/unimplemented behavior produces 501. Database connection failure produces 503.
 
 The global pattern is not fully consistent: some routes fail without checking SQL status; some `pqclear` result sets; and an unhandled `std::stoi(PQgetvalue(...))` could throw if PostgreSQL unexpectedly returns a non-numeric capacity/count.
 
@@ -235,7 +235,7 @@ The global pattern is not fully consistent: some routes fail without checking SQ
 | `hashPassword` | Generates bcrypt-style password hash using `crypt_r`. | Plain-text password. | Hash string or empty string. | Registration routes. | Password storage. |
 | `verifyPassword` | Verifies plain-text password against a stored hash. | Password and hash. | `true` or `false`. | Login routes. | Authentication. |
 | `createJwt` | Creates an HS256 JWT. | Subject/user ID, role, TTL seconds. | JWT string or empty if secret missing. | Login and refresh routes. | Access tokens. |
-| `verifyJwt` | Validates signature and expiration. | JWT string. | `std::optional<json>` payload or `nullopt`. | `bearerUser` for protected routes. | Authorization. |
+| `verifyJwt` | Validates signature and expiration. | JWT string. | `AuthUser` struct with a validity flag and payload. | `bearerUser` for protected routes. | Authorization. |
 | `escapeLike` | Escapes `%`, `_`, and `\` before SQL `ILIKE` strings. | Search text. | Escaped string. | Student/event/opportunity/forum search routes. | Search. |
 | `jsonResponse` | Builds a Crow JSON response. | HTTP status and JSON body. | `crow::response`. | `ok`, `created`, `fail`. | HTTP responses. |
 | `ok` | Builds a success envelope with HTTP 200. | JSON data and message. | `crow::response`. | Many read/update routes. | General API responses. |
@@ -243,19 +243,21 @@ The global pattern is not fully consistent: some routes fail without checking SQ
 | `fail` | Builds an error envelope. | Status, message, optional errors JSON. | `crow::response`. | Routes for validation/auth/conflicts/errors. | Error responses. |
 | `bodyJson` | Safely parses a Crow request body. | `const crow::request&`. | nlohmann `json`, or `nullptr`. | All POST/PUT/PATCH routes that read bodies. | Request parsing. |
 | `bearerUser` | Reads and verifies the bearer JWT. | `const crow::request&`. | `std::optional<json>` or `nullopt`. | Protected route lambdas. | Authentication. |
-| `validEmail` | Performs basic email-shape validation. | Email string. | Boolean. | `/api/v1/auth/register` and `/api/v1/auth/login`; legacy login does not call it. | Authentication. |
+| `validEmail` | Performs basic email-shape validation. | Email string. | Boolean. | Registration and login routes. | Authentication. |
+| `stringToInt` | Converts a numeric database string to an integer. | Numeric string. | Integer. | Event capacity/count, notification count, and admin dashboard counts. | Data conversion. |
 | `resultRows` | Reports libpq result row count. | `PGresult*`. | `long`, or zero for null. | Source utility; it is not called by registered routes. | Database helper. |
 | `rowToJson` | Converts one libpq row to JSON. | `PGresult*` and row index. | nlohmann `json`. | Almost every route that reads rows. | Database-to-JSON conversion. |
+| `rowsToJson` | Converts every row in a libpq result to a JSON array. | `PGresult*`. | nlohmann `json` array. | List routes. | Database-to-JSON conversion. |
 | `Database::Database` | Constructs a database helper and stores connection info. | A connection string. | Database object. | `main()`. | PostgreSQL setup. |
 | `Database::connect` | Opens a PostgreSQL connection. | None. | `PGconn*`. | Startup and `query()`. | PostgreSQL connection. |
-| `Database::query` | Opens a connection and runs parameterized SQL. | SQL text and optional parameter vector. | `PGresult*`, or null. | Nearly all database-backed routes. | All backend features. |
+| `Database::query` | Opens a connection and runs parameterized SQL. | SQL text and optional `QueryParameters` struct. | `PGresult*`, or null. | Nearly all database-backed routes. | All backend features. |
 | `databaseError` | Clears a result if present and returns HTTP 503. | `PGresult*`. | `crow::response`. | Routes encountering database/result failures. | Error handling. |
 | `randomToken` | Generates 32 random bytes as base64 URL text. | None. | Refresh-token string or empty. | Login and refresh rotation. | Refresh tokens. |
 | `CorsMiddleware::before_handle` | Middleware hook before route handling. | Crow request/response/context. | No return. | Automatically by Crow. | CORS. |
 | `CorsMiddleware::after_handle` | Adds CORS response headers. | Request, response, context. | No return. | Automatically by Crow. | CORS. |
 | `main` | Starts schema setup and the Crow server. | OS argc/argv are omitted; the signature is `int main()`. | Exit code integer; currently only `0` after run loop returns. | OS process startup. | Whole application. |
 
-The route bodies are implemented as unnamed lambda functions inside `main()`, so they do not have separate C++ function names.
+Crow route registration uses small callback lambdas because the framework requires callbacks. Route logic is kept in named functions so it can be read and explained without following large anonymous functions.
 
 ## 5. API endpoints
 

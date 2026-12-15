@@ -13,19 +13,18 @@
 #include "admin.h"
 
 #include <iostream>
-#include <sstream>
 #include <string>
 
 int main() {
     crow::App<CorsMiddleware> app;
 
-    std::ostringstream connection;
-    connection << "host=" << env("DB_HOST", "127.0.0.1")
-               << " port=" << env("DB_PORT", "5432")
-               << " dbname=" << env("DB_NAME", "unibridge_db")
-               << " user=" << env("DB_USER", "unibridge_user")
-               << " password=" << env("DB_PASSWORD", "");
-    Database db(connection.str());
+    std::string connection =
+        "host=" + env("DB_HOST", "127.0.0.1") +
+        " port=" + env("DB_PORT", "5432") +
+        " dbname=" + env("DB_NAME", "unibridge_db") +
+        " user=" + env("DB_USER", "unibridge_user") +
+        " password=" + env("DB_PASSWORD", "");
+    Database db(connection);
 
     if (env("JWT_SECRET").empty()) {
         std::cerr << "Warning: JWT_SECRET is not configured. Authentication is disabled.\n";
@@ -74,7 +73,8 @@ int main() {
     registerAdmin(app, db);
 
     app.bindaddr(env("APP_HOST", "0.0.0.0"))
-       .port(static_cast<uint16_t>(std::stoi(env("APP_PORT", "18080"))))
+       .port(static_cast<uint16_t>(
+           stringToInt(env("APP_PORT", "18080"))))
        .multithreaded()
        .run();
     return 0;
